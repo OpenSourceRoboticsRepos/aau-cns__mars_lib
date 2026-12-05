@@ -1,0 +1,34 @@
+# MaRS (RAL 2021) replication demo image, layered on the upstream test-environment image.
+#
+# The upstream `dockerfile` (lowercase, repo root) only provides a toolchain and expects the
+# source tree mounted at /source at run time. This layer bakes the source in, builds the library,
+# the gtest suites and the example applications (Release, docs off), and runs a headless demo:
+#   1. mars-test      (99 unit tests on all classes)
+#   2. mars-e2e-test  (end-to-end IMU propagation / IMU+pose update on synthetic data)
+#   3. mars_thl       (bundled THL simulated flight: IMU + 6-DoF pose sensor fused by MaRS),
+#                     scored against the bundled ground-truth trajectory (docker/demo/eval_thl.py)
+# and prints `[demo] RESULT: PASS|FAIL`.
+#
+# Usage (from the repository root):
+#   docker build --progress=plain -f dockerfile -t osrr/aau-cns__mars_lib:upstream .
+#   docker build --progress=plain -f docker/Dockerfile.demo -t osrr/aau-cns__mars_lib:demo .
+#   docker run --rm --name osrr_mars_lib osrr/aau-cns__mars_lib:demo
+# Options: -e DEMO_POS_RMSE_MAX=0.1 (m, THL position RMSE threshold after convergence)
+#          -v $PWD/out:/out  (exports THL estimate CSVs)
+ARG BASE_IMAGE=osrr/aau-cns__mars_lib:upstream
+FROM ${BASE_IMAGE}
+
+RUN apt-get update && apt-get install --no-install-recommends -y python3 python3-numpy ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY . /mars_lib
+WORKDIR /mars_lib
+# Fresh build: remove any extracted test data so it is unpacked from test_data.tar.gz (as upstream script does)
+RUN rm -rf source/tests/test_data build \
+    && mkdir build && cd build \
+    && cmake -DCMAKE_BUILD_TYPE=Release -DOPTION_BUILD_EXAMPLES=ON -DOPTION_BUILD_DOCS=OFF .. \
+    && make -j"$(nproc)" mars-test mars-e2e-test mars_thl unTar
+
+COPY docker/demo/run_demo.bash docker/demo/eval_thl.py /demo/
+RUN chmod +x /demo/run_demo.bash
+CMD ["/demo/run_demo.bash"]
