@@ -88,7 +88,8 @@ p_wi error [m]: [-0.0000001762 -0.0000006753  0.0000030950 ]
 ## How to reproduce
 
 ```bash
-cd /data/ecervera/OSRR/RAL/2021/repos/aau-cns__mars_lib
+git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/aau-cns__mars_lib.git
+cd aau-cns__mars_lib
 docker build --progress=plain -f dockerfile -t osrr/aau-cns__mars_lib:upstream .
 # upstream test workflow (builds at run time, incl. docs, ~10 min):
 docker run --rm --name osrr_mars_lib_up --network=host -v "$(pwd)":/source:ro osrr/aau-cns__mars_lib:upstream
