@@ -63,3 +63,10 @@ graphviz, `OPTION_BUILD_DOCS`, default ON) take several minutes.
   docker build --progress=plain -f docker/Dockerfile.demo -t osrr/aau-cns__mars_lib:demo .
   docker run --rm --name osrr_mars_lib osrr/aau-cns__mars_lib:demo
   ```
+
+<!-- osrr-prebuilt-image -->
+- Prebuilt image (instead of building): the fork's GitHub Actions workflow (`.github/workflows/osrr-docker.yml`)
+  builds this Dockerfile on every push to `osrr-replication` and publishes it as a public package (linux/amd64):
+  `docker pull ghcr.io/opensourceroboticsrepos/aau-cns__mars_lib:demo`
+  `docker tag ghcr.io/opensourceroboticsrepos/aau-cns__mars_lib:demo osrr/aau-cns__mars_lib:demo`
+  then use the same `docker run` command as above. The demo itself still runs locally (data/GPU as noted above).
