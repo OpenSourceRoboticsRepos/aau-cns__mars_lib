@@ -4,23 +4,23 @@ year: 2021
 repo: aau-cns__mars_lib
 url: https://github.com/aau-cns/mars_lib
 commit: 2abe257
-paper: MaRS: A Modular and Robust Sensor-Fusion Framework
+paper: "MaRS: A Modular and Robust Sensor-Fusion Framework"
 languages: C++
 ros: none
-upstream_docker: dockerfile works (lowercase `dockerfile`, Ubuntu 22.04 toolchain + deploy/scripts/docker_application_test.sh with source mounted at /source; builds lib + docs and runs make test: 99 + 7 gtests passed)
+upstream_docker: "dockerfile works (lowercase `dockerfile`, Ubuntu 22.04 toolchain + deploy/scripts/docker_application_test.sh with source mounted at /source; builds lib + docs and runs make test: 99 + 7 gtests passed)"
 replication_files: CLAUDE.md, docker/Dockerfile.demo, docker/demo/run_demo.bash, docker/demo/eval_thl.py
 base_image: osrr/aau-cns__mars_lib:upstream (built from upstream `dockerfile`, FROM ubuntu:22.04)
-gpu_required: no
+gpu_required: "no"
 data: bundled (gtest test_data.tar.gz, THL simulated flight in source/examples/mars_thl/sim_data)
 demo: builds MaRS with examples, runs mars-test (unit) and mars-e2e-test (IMU prop / IMU+pose / OOO / outliers), then the mars_thl IMU+pose fusion example scored against the bundled ground-truth trajectory
 run_command: docker build --progress=plain -f dockerfile -t osrr/aau-cns__mars_lib:upstream . && docker build --progress=plain -f docker/Dockerfile.demo -t osrr/aau-cns__mars_lib:demo . && docker run --rm --name osrr_mars_lib osrr/aau-cns__mars_lib:demo
 result: success
-result_detail: mars-test 99/99 passed, mars-e2e-test 7/7 passed (final pose errors ~3e-6 m); THL 90 s IMU+pose fusion: position RMSE 0.017 m, attitude RMSE 0.72 deg after 10 s, pose-sensor calibration recovered to <2 mm; identical over 2 runs
+result_detail: "mars-test 99/99 passed, mars-e2e-test 7/7 passed (final pose errors ~3e-6 m); THL 90 s IMU+pose fusion: position RMSE 0.017 m, attitude RMSE 0.72 deg after 10 s, pose-sensor calibration recovered to <2 mm; identical over 2 runs"
 fixes: none needed upstream; demo layer bakes the source in, builds with OPTION_BUILD_EXAMPLES=ON and docs off; own evaluator against traj.csv because the GT constants hard-coded in mars_thl_example.cpp are stale
 image_size: 2.1 GB (upstream image 0.75 GB)
 build_minutes: 5 (upstream image <1, demo layer ~4; upstream run-time build incl. docs ~10)
 work_minutes: 35
-date: 2026-12-05
+date: "2026-12-05"
 ---
 
 ## Summary
